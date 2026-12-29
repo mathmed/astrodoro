@@ -62,7 +62,7 @@ class RealignArrow(pg.GraphicsObject):
             dist = float(np.hypot(dx, dy))
             r = min(dist, half * 0.85)
             ang = float(np.arctan2(dy, dx))
-            tx, ty = cx + r * np.cos(ang), cy + r * np.sin(ang)
+            tx, ty = float(cx + r * np.cos(ang)), float(cy + r * np.sin(ang))
             self._tip = QPointF(tx, ty)
             self._reticle = max(half * 0.012, 5.0)
             width = max(half * 0.010, 4.0)

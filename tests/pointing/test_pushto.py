@@ -7,7 +7,7 @@ from scipy.optimize import least_squares
 from astrodoro.pointing import brightstars as bs
 from astrodoro.pointing import orientation as o
 from astrodoro.pointing.model import Pointing
-from astrodoro.pointing.pushto import guide
+from astrodoro.pointing.pushto import Guidance, guide
 
 LAT, LON = -6.7003, -36.9436
 MOUNT = o.normalize(np.array([0.045, 1.0, 0.018]))
@@ -28,6 +28,26 @@ def _point_at(p, alt, az, t0, compass_error=None, gyro_offset=0.0):
         a, b, g = _sensor(alt, az)
         compass = None if compass_error is None else (a + compass_error) % 360.0
         p.feed((a - gyro_offset) % 360.0, b, g, compass, t0 + i * 0.05)
+
+
+def _guidance(d_alt, d_az):
+    return Guidance(
+        separation_deg=1.0,
+        delta_alt_deg=d_alt,
+        delta_az_deg=d_az,
+        target_alt_deg=45.0,
+        target_az_deg=180.0,
+        on_target=False,
+        text="",
+    )
+
+
+def test_the_arrow_is_a_unit_vector_right_then_up():
+    assert _guidance(4.0, -3.0).arrow == pytest.approx((-0.6, 0.8))
+
+
+def test_the_arrow_vanishes_when_there_is_nothing_left_to_move():
+    assert _guidance(0.0, 0.0).arrow == (0.0, 0.0)
 
 
 def test_following_the_arrow_converges():

@@ -26,7 +26,10 @@ class Guidance:
     def arrow(self) -> tuple[float, float]:
         v = np.array([self.delta_az_deg, self.delta_alt_deg])
         n = np.linalg.norm(v)
-        return (0.0, 0.0) if n < 1e-9 else tuple(v / n)
+        if n < 1e-9:
+            return (0.0, 0.0)
+        right, up = v / n
+        return (float(right), float(up))
 
 
 def guide(
